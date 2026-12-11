@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0d2b4c" />
+<meta name="format-detection" content="telephone=no" />
+<title>2026资源调查 - 桃浦镇资源图</title>
+<link rel="stylesheet" href="css/style.css" />
+
+<link rel="preload" as="image" href="assets/cover-desktop.png" media="(min-width: 901px)" />
+<link rel="preload" as="image" href="assets/cover-mobile.png" media="(max-width: 900px)" />
+<style>
+  /* 封面：桌面端 / 手机端分别使用不同图片。此段只覆盖封面，不影响地图和筛选逻辑。 */
+  #cover {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    background: #0d2b4c;
+  }
+
+  #cover.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.35s ease, visibility 0.35s ease;
+  }
+
+  #cover .cover-picture,
+  #cover .cover-picture img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  #cover .cover-picture img {
+    object-fit: cover;
+    object-position: center center;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  #cover .cover-card {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  #cover .cover-card h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  #enterBtn {
+    position: absolute;
+    display: block;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.001);
+    color: transparent;
+    font-size: 0;
+    line-height: 0;
+    box-shadow: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #enterBtn:focus-visible {
+    outline: 3px solid rgba(255, 255, 255, 0.9);
+    outline-offset: 4px;
+  }
+
+  @media (min-width: 901px) {
+    #enterBtn {
+      left: 14.2%;
+      top: 61.4%;
+      width: 23.4%;
+      height: 6.0%;
+    }
+  }
+
+  @media (max-width: 900px) {
+    #enterBtn {
+      left: 20.5%;
+      top: 74.8%;
+      width: 60.0%;
+      height: 5.8%;
+    }
+  }
+
+
+  /* ICP 备案号固定底部展示：只修改 index.html，不影响其他文件夹内容。 */
+  .icp-footer {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    z-index: 10000;
+    text-align: center;
+    padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+    font-size: 12px;
+    line-height: 1.5;
+    background: rgba(255, 255, 255, 0.86);
+    color: #666;
+    box-sizing: border-box;
+  }
+
+  .icp-footer a {
+    color: #666;
+    text-decoration: none;
+  }
+
+  .icp-footer a:hover {
+    text-decoration: underline;
+  }
+
+</style>
+<script src="data/config.js"></script>
+<script>
+  window._AMapSecurityConfig = {
+    securityJsCode: window.APP_CONFIG.amapSecurityCode
+  };
+</script>
+<script>
+  document.write('<script src="https://webapi.amap.com/maps?v=2.0&key=' + window.APP_CONFIG.amapKey + '"><\/script>');
+</script>
+<script src="data/resources.js?v=1777383920"></script>
+</head>
+<body>
+<div id="cover" aria-label="2026年桃浦镇集体经济资源介绍封面">
+  <picture class="cover-picture" aria-hidden="true">
+    <source media="(max-width: 900px)" srcset="assets/cover-mobile.png" />
+    <img src="assets/cover-desktop.png" alt="" loading="eager" draggable="false" />
+  </picture>
+  <div class="cover-card">
+    <h1>2026年桃浦镇集体经济资源介绍</h1>
+    <button type="button" id="enterBtn" aria-label="进入桃浦镇资源图">进入桃浦镇资源图</button>
+  </div>
+</div>
+
+<div id="map"></div>
+
+<div class="topbar">
+  <div class="title-pill">桃浦镇资源图</div>
+  <button class="tool-btn" id="btnFitTown" type="button">桃浦镇</button>
+</div>
+
+<aside id="panel">
+  <div class="panel-head">
+    <div class="panel-title">资源总表</div>
+    <div class="panel-sub" id="panelSub">点击区域标签或文件夹，可查看该区域内资源点。</div>
+  </div>
+  <div id="folderList" class="folder-list"></div>
+</aside>
+
+<div id="popup" class="popup">
+  <button id="popupClose" class="popup-close" type="button">×</button>
+  <div id="popupContent"></div>
+</div>
+
+<script src="js/app.js"></script>
+<footer class="icp-footer">
+  <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">
+    沪ICP备2026023937号
+  </a>
+</footer>
+</body>
+</html>
